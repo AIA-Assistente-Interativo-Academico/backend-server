@@ -1,4 +1,3 @@
-# app/controllers/application_controller.rb
 class ApplicationController < ActionController::API
   include ExceptionHandler
 
@@ -8,7 +7,7 @@ class ApplicationController < ActionController::API
 
   def authenticate_request!
     header = request.headers["Authorization"]
-    token  = header&.split(" ")&.last  # espera "Bearer <token>"
+    token  = header&.split(" ")&.last
 
     decoded = JwtService.decode(token)
     @current_user = User.find(decoded[:user_id])
