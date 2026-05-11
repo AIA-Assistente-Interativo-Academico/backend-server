@@ -7,15 +7,15 @@ class ApplicationController < ActionController::API
   private
 
   def authenticate_request!
-    header = request.headers['Authorization']
-    token  = header&.split(' ')&.last  # espera "Bearer <token>"
+    header = request.headers["Authorization"]
+    token  = header&.split(" ")&.last  # espera "Bearer <token>"
 
     decoded = JwtService.decode(token)
     @current_user = User.find(decoded[:user_id])
   rescue ExceptionHandler::ExpiredToken
-    render json: { error: 'Token expirado' }, status: :unauthorized
+    render json: { error: "Token expirado" }, status: :unauthorized
   rescue ExceptionHandler::InvalidToken, ActiveRecord::RecordNotFound
-    render json: { error: 'Token inválido' }, status: :unauthorized
+    render json: { error: "Token inválido" }, status: :unauthorized
   end
 
   def current_user
