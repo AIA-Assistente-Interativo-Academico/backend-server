@@ -1,5 +1,5 @@
 class SubjectsController < ApplicationController
-    before_action :set_subject, only: [:show, :update, :destroy]
+    before_action :set_subject, only: [ :show, :update, :destroy ]
 
     def index
         subjects = current_user.subjects.map do |subject|
@@ -25,17 +25,17 @@ class SubjectsController < ApplicationController
         if @subject.update(subject_params)
             render json: subject_json(@subject)
         else
-            render json: {errors: @subject.errors.full_messages}, status: :unprocessable_entity
+            render json: { errors: @subject.errors.full_messages }, status: :unprocessable_entity
         end
     end
 
     def destroy
         @subject.destroy
-        render json: {message: "Disciplina removida com sucesso"}
+        render json: { message: "Disciplina removida com sucesso" }
     end
 
     private
-    
+
     def set_subject
         @subject = current_user.subjects.find(params[:id])
     end
