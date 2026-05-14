@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_11_210914) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_14_180657) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -51,6 +51,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_11_210914) do
     t.index ["subject_id"], name: "index_attendances_on_subject_id"
   end
 
+  create_table "certificates", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["user_id"], name: "index_certificates_on_user_id"
+  end
+
   create_table "subjects", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "name"
@@ -70,5 +79,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_11_210914) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "attendances", "subjects"
+  add_foreign_key "certificates", "users"
   add_foreign_key "subjects", "users"
 end
