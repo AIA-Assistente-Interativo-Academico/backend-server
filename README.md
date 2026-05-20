@@ -231,7 +231,7 @@ Registra uma Presença em uma disciplina
 
 ### 8. Modificar Presença
 
-#### POST `/subjects/:subject_id/attendances/:id`
+#### PUT `/subjects/:subject_id/attendances/:id`
 
 Modifica uma Presença em uma disciplina
 
@@ -259,8 +259,6 @@ Modifica uma Presença em uma disciplina
 #### DELETE `/subjects/:subject_id/attendances/:id`
 
 Remove uma presença de uma disciplina
-
-- Request Body (JSON):
 
 
 - **Respostas possíveis:**
@@ -304,3 +302,144 @@ Retorna o número de presença de uma disciplina
 | 200    | Deleta a tarefa informada                   |
 | 404    | Erro na requisição. Tarefa não existe       |
 | 500    | Erro interno do servidor.                   |
+
+### 12. Cadastrar Compromisso Acadêmico
+
+#### POST `/appointments`
+
+Cria um compromisso acadêmico
+
+- Request Body(JSON):
+```json
+{
+    "title": "Aula do Frontend", 
+    "description": "Prova referente aos capítulos 1 ao 5", 
+    "start_date": "2026-05-25", 
+    "start_time": "14:00"
+}
+```
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 201    | Criado                                      |
+| 401    | Token inválido                              |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+### 13. Atualizar Compromisso Acadêmico
+
+#### PUT ou PATCH `/appointments/:id`
+
+Atualiza um compromisso acadêmicio
+
+- Request Body(JSON):
+```json
+{
+    "title": "Aula do Frontend", 
+    "description": "Prova referente aos capítulos 1 ao 5", 
+    "start_date": "2026-05-25", 
+    "start_time": "14:00",
+    "completed": true
+}
+```
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | OK                                          |
+| 401    | Token inválido                              |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+### 14. Listar Compromissos Acadêmicos
+
+#### GET `/appointments/`
+
+Retorna uma lista com todos os compromissos registrados
+
+- Response Body(JSON):
+```json
+{
+    [
+        {
+            "id": 2,
+            "title": "Aula do Frontend",
+            "description": "Prova referente aos capítulos 1 ao 5",
+            "start_date": "2026-05-25",
+            "start_time": "2000-01-01T14:00:00.000Z",
+            "user_id": 2,
+            "created_at": "2026-05-20T14:47:57.466Z",
+            "updated_at": "2026-05-20T14:49:04.513Z",
+            "completed": true
+        }
+    ]
+}
+```
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | OK                                          |
+| 401    | Token inválido                              |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+### 15. Buscar um Compromisso acadêmico
+
+#### GET `/appointments/:id`
+
+Retorna um compromisso acadêmico específico
+
+- Response Body(JSON):
+```json
+{
+    {
+        "id": 2,
+        "title": "Aula do Frontend",
+        "description": "Prova referente aos capítulos 1 ao 5",
+        "start_date": "2026-05-25",
+        "start_time": "2000-01-01T14:00:00.000Z",
+        "user_id": 2,
+        "created_at": "2026-05-20T14:47:57.466Z",
+        "updated_at": "2026-05-20T14:49:04.513Z",
+        "completed": true
+    } 
+}
+```
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | OK                                          |
+| 401    | Token inválido                              |
+| 404    | Compromisso não encontrado                  |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+### 16. Apagar um compromisso acadêmico
+
+#### DELETE `/appointments/:id`
+
+Apaga um compromisso acadêmico
+
+```
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | OK                                          |
+| 401    | Token inválido                              |
+| 404    | Compromisso não encontrado                  |
+| 500    | Erro interno do servidor.                   |
+
+---
