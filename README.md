@@ -431,7 +431,6 @@ Retorna um compromisso acadêmico específico
 
 Apaga um compromisso acadêmico
 
-```
 
 - **Respostas possíveis:**
 
