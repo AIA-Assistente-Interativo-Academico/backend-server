@@ -39,6 +39,6 @@ class AppointmentsController < ApplicationController
   end
 
   def appointment_params
-    params.permit(:title, :description, :start_date, :start_time)
+    params.permit(:title, :description, :start_date, :start_time, :completed)
   end
 end
