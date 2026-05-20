@@ -1,2 +1,306 @@
-# AIA Server REST Application
-Backend do APP AIA
+# 📝 Backend AIA - Assistente Interativo Acadêmico
+
+
+## 🚀 Tecnologias utilizadas
+- [Ruby](https://www.ruby-lang.org/)
+- [Rails](https://rubyonrails.org/)
+- [PostgreSQL](https://www.mongodb.com/)
+- [JWT](https://jwt.io/)
+
+## ⚙️ Configuração do ambiente
+
+- ⚠️ Recomenda-se o uso de um ambiente linux para a utilização do Ruby
+
+### 1. Pré-requisitos
+
+- Ruby
+- PostgreSQL
+
+### 2. Clonar o repositório
+
+```bash
+git clone https://github.com/AIA-Assistente-Interativo-Academico/backend-server
+```
+
+### 3. Rode a Aplicação:
+
+```bash
+cd backend-server
+rails s
+```
+
+## 📌 Principais rotas da API
+
+### 1. Cadastro de Usuário
+
+#### POST `/auth/register`
+
+Cadastra um novo usuário na aplicação.
+
+- Request Body (JSON):
+
+```json
+{
+    "email": "exemplo@gmail.com",
+    "password": "exemplo",
+    "password_confirmation": "exemplo"
+}
+```
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 201    | Usuário registrado.                         |
+| 400    | Erro na requisição (ex.: dados inválidos).  |
+| 422    | Usuário já cadastrado                       |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+### 2. Autenticação de Usuário
+
+#### POST `/auth/login`
+
+Realiza a autenticação do usuário utilizando um token JWT
+
+- Request Body (JSON):
+
+```json
+{
+    "email": "example@gmail.com",
+    "password": "example"
+}
+```
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | Usuário autenticado. Retorna o Token        |
+| 400    | Erro na requisição (ex.: dados inválidos).  |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+### 3. Cadastro de Disciplina
+
+#### POST `/subjects/`
+
+Necessita da autenticação do usuário. Cria uma nova disciplina
+
+- Request Body (JSON):
+
+```json
+{
+    "name": "Grafos",
+    "workload": "60"
+}
+```
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 201    | Disciplina criada com sucesso               |
+| 400    | Erro na requisição (ex.: dados inválidos).  |
+| 401    | Erro no token                               |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+### 4. Remoção de Disciplina
+
+#### DELETE `/subjects/:id`
+
+Necessita da autenticação do usuário. Remove uma disciplina
+
+
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 201    | Disciplina criada com sucesso               |
+| 400    | Erro na requisição (ex.: dados inválidos).  |
+| 401    | Erro no token                               |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+### 5. Modificação de Disciplina
+
+#### PUT OU PATCH `/subjects/:id`
+
+Necessita da autenticação do usuário. Altera uma disciplina existente
+
+- Request Body (JSON):
+
+```json
+{
+    "name": "Grafos",
+    "workload": "60"
+}
+```
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | Disciplina criada com sucesso               |
+| 400    | Erro na requisição (ex.: dados inválidos).  |
+| 401    | Erro no token                               |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+### 6. Verificar Disciplinas Cadastradas
+
+#### GET `/subjects/`
+
+Retorna todas as Disciplinas do usuário.
+
+- Response Body(JSON):
+```json
+{
+    "subjects": [
+        {
+            "id": 2,
+            "name": "Teoria dos Grafos",
+            "workload": 90,
+            "total_classes": 0,
+            "absences": 0,
+            "absence_limit": 22,
+            "status": "safe"
+        },
+        {
+            "id": 3,
+            "name": "Compiladores e Paradigmas de Programação",
+            "workload": 60,
+            "total_classes": 0,
+            "absences": 0,
+            "absence_limit": 15,
+            "status": "safe"
+        },
+        {
+            "id": 4,
+            "name": "Compiladores e Paradigmas de Programação",
+            "workload": 60,
+            "total_classes": 0,
+            "absences": 0,
+            "absence_limit": 15,
+            "status": "safe"
+        }
+    ]
+}
+```
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | Retorna a lista com as tarefas do usuário   |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+### 7. Registro de Presença
+
+#### POST `/subjects/:subject_id/attendances`
+
+Registra uma Presença em uma disciplina
+
+- Request Body(JSON):
+```json
+{
+    "date": "2026-05-18", 
+    "present": false
+}
+```
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 201    | Criado                                      |
+| 404    | Erro na requisição. Disciplina não existe   |
+| 401    | Token inválido                              |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+### 8. Modificar Presença
+
+#### POST `/subjects/:subject_id/attendances/:id`
+
+Modifica uma Presença em uma disciplina
+
+- Request Body(JSON):
+```json
+{
+    "date": "2026-05-18", 
+    "present": true
+}
+```
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 201    | Criado                                      |
+| 404    | Erro na requisição. Disciplina não existe   |
+| 401    | Token inválido                              |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+### 9. Remover presença
+
+#### DELETE `/subjects/:subject_id/attendances/:id`
+
+Remove uma presença de uma disciplina
+
+- Request Body (JSON):
+
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | Remove a presença da disciplina             |
+| 401    | Token inválido                              |
+| 404    | Erro na requisição. Disciplina não existe   |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+### 10. Verificar presenças
+
+#### GET `/subjects/`
+
+Retorna o número de presença em todas as disciplinas
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | Deleta a tarefa informada                   |
+| 404    | Erro na requisição. Tarefa não existe       |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+
+### 11. Verificar presenças por disciplina
+
+#### GET `/subjects/:subject_id`
+
+Retorna o número de presença de uma disciplina
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | Deleta a tarefa informada                   |
+| 404    | Erro na requisição. Tarefa não existe       |
+| 500    | Erro interno do servidor.                   |
