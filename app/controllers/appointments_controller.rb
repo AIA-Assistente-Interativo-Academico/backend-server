@@ -1,5 +1,5 @@
 class AppointmentsController < ApplicationController
-  before_action :set_appointment, only: [:show, :update, :destroy]
+  before_action :set_appointment, only: [ :show, :update, :destroy ]
 
   def index
     appointments = current_user.appointments.order(:start_date, :start_time)
