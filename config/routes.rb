@@ -5,4 +5,6 @@ Rails.application.routes.draw do
   resources :subjects do
     resources :attendances, only: [ :index, :create, :update, :destroy ]
   end
+
+  resources :appointments
 end
