@@ -1,22 +1,19 @@
-# Usa a mesma versão do Ruby do seu projeto
-FROM ruby:3.2.2-slim
+FROM ruby:3.4.8-slim
 
 WORKDIR /rails
 
-# Instala as dependências do sistema necessárias para desenvolvimento
+# Adicionamos o libyaml-dev aqui na lista
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential git libpq-dev postgresql-client libvips pkg-config curl && \
+    apt-get install --no-install-recommends -y build-essential git libpq-dev postgresql-client libvips pkg-config curl dos2unix libyaml-dev && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
-# Copia os arquivos de dependências e instala TODAS as gems (incluindo as de desenvolvimento)
 COPY Gemfile Gemfile.lock ./
 RUN bundle install
 
-# Copia o restante do código
 COPY . .
 
-# Expõe a porta padrão do Rails no modo de desenvolvimento
+RUN dos2unix bin/*
+
 EXPOSE 3000
 
-# Remove o arquivo PID caso o servidor tenha sido desligado de forma incorreta e inicia o Rails
 CMD ["bash", "-c", "rm -f tmp/pids/server.pid && bin/rails server -b 0.0.0.0"]
