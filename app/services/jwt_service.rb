@@ -1,7 +1,7 @@
 require "jwt"
 
 class JwtService
-  SECRET_KEY = Rails.application.credentials.secret_key_base
+  SECRET_KEY = ENV["SECRET_KEY_BASE"]
   EXPIRATION = 24.hours.from_now
 
   def self.encode(payload)

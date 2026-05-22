@@ -22,7 +22,18 @@
 git clone https://github.com/AIA-Assistente-Interativo-Academico/backend-server
 ```
 
-### 3. Rode a Aplicação:
+### 3. Estrutura do arquivo .env:
+
+```bash
+DATABASE_USERNAME=
+DATABASE_PASSWORD=
+DATABASE_HOST=
+DATABASE_PORT=
+SECRET_KEY_BASE=
+```
+
+
+### 4. Rode a Aplicação:
 
 ```bash
 cd backend-server
