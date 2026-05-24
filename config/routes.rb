@@ -7,4 +7,5 @@ Rails.application.routes.draw do
   end
 
   resources :certificates, only: %i[index show create update destroy]
+  resources :appointments
 end
