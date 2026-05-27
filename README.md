@@ -1,5 +1,6 @@
 # 📝 Backend AIA - Assistente Interativo Acadêmico
 
+Backend da aplicação AIA
 
 ## 🚀 Tecnologias utilizadas
 - [Ruby](https://www.ruby-lang.org/)
@@ -39,7 +40,19 @@ cd backend-server
 rails s
 ```
 
-## 📌 Principais rotas da API
+---
+
+# 📌 Principais rotas da API
+
+## 🔐 Autenticação
+
+Todas as rotas protegidas exigem o header:
+
+```http
+Authorization: Bearer <token>
+```
+
+---
 
 ### 1. Cadastro de Usuário
 
@@ -125,8 +138,6 @@ Necessita da autenticação do usuário. Cria uma nova disciplina
 
 Necessita da autenticação do usuário. Remove uma disciplina
 
-
-
 - **Respostas possíveis:**
 
 | Código | Descrição                                   |
@@ -171,6 +182,7 @@ Necessita da autenticação do usuário. Altera uma disciplina existente
 Retorna todas as Disciplinas do usuário.
 
 - Response Body(JSON):
+
 ```json
 {
     "subjects": [
@@ -221,6 +233,7 @@ Retorna todas as Disciplinas do usuário.
 Registra uma Presença em uma disciplina
 
 - Request Body(JSON):
+
 ```json
 {
     "date": "2026-05-18", 
@@ -246,6 +259,7 @@ Registra uma Presença em uma disciplina
 Modifica uma Presença em uma disciplina
 
 - Request Body(JSON):
+
 ```json
 {
     "date": "2026-05-18", 
@@ -269,7 +283,6 @@ Modifica uma Presença em uma disciplina
 #### DELETE `/subjects/:subject_id/attendances/:id`
 
 Remove uma presença de uma disciplina
-
 
 - **Respostas possíveis:**
 
@@ -333,7 +346,6 @@ Retorna todas as disciplinas cadastradas, junto com o número de presenças regi
 
 ---
 
-
 ### 11. Verificar presenças por disciplina
 
 #### GET `/subjects/:subject_id/attendances`
@@ -372,6 +384,8 @@ Retorna uma lista com o as presenças da disciplina
 | 404    | Erro na requisição. Tarefa não existe       |
 | 500    | Erro interno do servidor.                   |
 
+---
+
 ### 12. Cadastrar Compromisso Acadêmico
 
 #### POST `/appointments`
@@ -379,6 +393,7 @@ Retorna uma lista com o as presenças da disciplina
 Cria um compromisso acadêmico
 
 - Request Body(JSON):
+
 ```json
 {
     "title": "Aula do Frontend", 
@@ -405,6 +420,7 @@ Cria um compromisso acadêmico
 Atualiza um compromisso acadêmicio
 
 - Request Body(JSON):
+
 ```json
 {
     "title": "Aula do Frontend", 
@@ -432,6 +448,7 @@ Atualiza um compromisso acadêmicio
 Retorna uma lista com todos os compromissos registrados
 
 - Response Body(JSON):
+
 ```json
 {
     [
@@ -467,6 +484,7 @@ Retorna uma lista com todos os compromissos registrados
 Retorna um compromisso acadêmico específico
 
 - Response Body(JSON):
+
 ```json
 {
     {
@@ -500,7 +518,6 @@ Retorna um compromisso acadêmico específico
 
 Apaga um compromisso acadêmico
 
-
 - **Respostas possíveis:**
 
 | Código | Descrição                                   |
@@ -511,3 +528,103 @@ Apaga um compromisso acadêmico
 | 500    | Erro interno do servidor.                   |
 
 ---
+
+### 17. Listar Certificados
+
+#### GET `/certificates`
+
+Lista os certificados do usuário autenticado.
+
+**Resposta 200:**
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Certificado de Ruby on Rails",
+    "description": "Curso completo de Rails",
+    "file": {
+      "filename": "certificado.pdf",
+      "content_type": "application/pdf",
+      "size": 204800,
+      "url": "https://..."
+    },
+    "created_at": "2024-03-10T14:00:00Z",
+    "updated_at": "2024-03-10T14:00:00Z"
+  }
+]
+```
+
+---
+
+### 18. Buscar Certificado
+
+#### GET `/certificates/:id`
+
+Detalhe de um certificado do usuário autenticado.
+
+**Resposta 200:** objeto do certificado (mesmo formato acima).  
+**Resposta 404:** `{ "error": "Certificado não encontrado." }`
+
+---
+
+### 19. Criar Certificado
+
+#### POST `/certificates`
+
+Cria um novo certificado. Requer `multipart/form-data` por causa do upload.
+
+**Body (multipart/form-data):**
+
+| Campo | Obrigatório | Tipo | Descrição |
+|---|---|---|---|
+| `name` | ✅ | string | Nome do certificado |
+| `file` | ✅ | file | PDF, JPG ou PNG — máx. 10MB |
+| `description` | ❌ | string | Descrição opcional |
+
+**Resposta 201:** objeto do certificado criado.  
+**Resposta 422:** `{ "errors": ["Name não pode ficar em branco"] }`
+
+> ⚠️ Usar `Content-Type: multipart/form-data` neste endpoint.  
+> Para index, show, update e destroy usar `Content-Type: application/json`.
+
+---
+
+### 20. Atualizar Certificado
+
+#### PATCH `/certificates/:id`
+
+Atualiza `name` e/ou `description`. O arquivo não pode ser substituído.
+
+**Body (JSON):**
+
+```json
+{
+  "name": "Novo nome",
+  "description": "Nova descrição"
+}
+```
+
+**Resposta 200:** objeto do certificado atualizado.  
+**Resposta 404:** certificado não encontrado (ou pertence a outro usuário).  
+**Resposta 422:** erros de validação.
+
+---
+
+### 21. Remover Certificado
+
+#### DELETE `/certificates/:id`
+
+Remove o certificado e o arquivo associado.
+
+**Resposta 200:** `{ "message": "Certificado removido com sucesso." }`  
+**Resposta 404:** certificado não encontrado (ou pertence a outro usuário).
+
+---
+
+## Segurança
+
+- Todas as rotas passam pelo `authenticate_request!` do `ApplicationController`.
+- O `set_certificate` busca sempre dentro de `current_user.certificates`, garantindo que um usuário nunca acesse, edite ou delete certificado de outro.
+- O `update` só permite `name` e `description` via strong parameters.
+- O arquivo não pode ser substituído após o envio.
