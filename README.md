@@ -32,7 +32,6 @@ DATABASE_PORT=
 SECRET_KEY_BASE=
 ```
 
-
 ### 4. Rode a Aplicação:
 
 ```bash
@@ -287,7 +286,42 @@ Remove uma presença de uma disciplina
 
 #### GET `/subjects/`
 
-Retorna o número de presença em todas as disciplinas
+Retorna todas as disciplinas cadastradas, junto com o número de presenças registradas.
+
+- Response Body(JSON):
+```json
+{
+    [
+    {
+        "id": 1,
+        "name": "Teoria dos Grafos",
+        "workload": 90,
+        "total_classes": 27,
+        "absences": 27,
+        "absence_limit": 22,
+        "status": "failed"
+    },
+    {
+        "id": 6,
+        "name": "Aula de Path of Exile",
+        "workload": 120,
+        "total_classes": 27,
+        "absences": 23,
+        "absence_limit": 30,
+        "status": "warning"
+    },
+    {
+        "id": 7,
+        "name": "Projeto Integrador II",
+        "workload": 90,
+        "total_classes": 0,
+        "absences": 0,
+        "absence_limit": 22,
+        "status": "safe"
+    }
+]
+}
+```
 
 - **Respostas possíveis:**
 
@@ -302,9 +336,33 @@ Retorna o número de presença em todas as disciplinas
 
 ### 11. Verificar presenças por disciplina
 
-#### GET `/subjects/:subject_id`
+#### GET `/subjects/:subject_id/attendances`
 
-Retorna o número de presença de uma disciplina
+Retorna uma lista com o as presenças da disciplina
+
+- Response Body(JSON):
+```json
+{
+    [
+        {
+            "id": 1,
+            "subject_id": 1,
+            "date": "2026-05-11",
+            "present": false,
+            "created_at": "2026-05-11T19:02:05.555Z",
+            "updated_at": "2026-05-11T19:02:05.555Z"
+        },
+        {
+            "id": 2,
+            "subject_id": 1,
+            "date": "2026-05-11",
+            "present": false,
+            "created_at": "2026-05-12T18:36:59.493Z",
+            "updated_at": "2026-05-12T18:36:59.493Z"
+        }
+    ]
+}
+```
 
 - **Respostas possíveis:**
 
