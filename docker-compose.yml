@@ -21,6 +21,7 @@ services:
     environment:
       - RAILS_ENV=development
       - DATABASE_URL=postgres://postgres:password@db:5432/app_development
+      - SECRET_KEY_BASE=your_secret_key_base_here
     depends_on:
       - db
 
