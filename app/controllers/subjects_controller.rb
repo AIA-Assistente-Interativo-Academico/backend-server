@@ -40,19 +40,38 @@ class SubjectsController < ApplicationController
         @subject = current_user.subjects.find(params[:id])
     end
 
-    def subject_params
-        params.permit(:name, :workload)
+   def subject_params
+    params.require(:subject).permit(
+        :name,
+        :workload,
+        :credits,
+        :grade_1,
+        :grade_2,
+        :grade_3,
+        :final_exam
+    )
     end
 
     def subject_json(subject)
-        {
-            id: subject.id,
-            name: subject.name,
-            workload: subject.workload,
-            total_classes: subject.total_classes,
-            absences: subject.absences,
-            absence_limit: subject.absence_limit,
-            status: subject.attendance_status
-        }
-    end
+    {
+        id: subject.id,
+        name: subject.name,
+        workload: subject.workload,
+        credits: subject.credits,
+
+        grade_1: subject.grade_1,
+        grade_2: subject.grade_2,
+        grade_3: subject.grade_3,
+        final_exam: subject.final_exam,
+
+        weighted_average: subject.weighted_average,
+        final_average: subject.final_average,
+        grade_status: subject.grade_status,
+
+        total_classes: subject.total_classes,
+        absences: subject.absences,
+        absence_limit: subject.absence_limit,
+        attendance_status: subject.attendance_status
+    }
+end
 end
