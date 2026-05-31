@@ -113,7 +113,7 @@ class Subject < ApplicationRecord
       result[:grade_status] = :approved
     elsif mp > 4.0
       result[:grade_status]       = :needs_final_exam
-      result[:minimum_final_exam] = [(12.0 - mp).round(2), 0].max
+      result[:minimum_final_exam] = [ (12.0 - mp).round(2), 0 ].max
 
       if ef.present?
         mf                       = ((mp + ef.to_f) / 2.0).round(2)

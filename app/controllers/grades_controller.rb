@@ -1,6 +1,5 @@
 # app/controllers/grades_controller.rb
 class GradesController < ApplicationController
-
   def index
     subjects = current_user.subjects.includes(:attendances)
 
@@ -17,7 +16,7 @@ class GradesController < ApplicationController
     render json: subject_grade_json(subject, detailed: true), status: :ok
   end
 
-  
+
   def simulate
     result = run_simulation(simulate_params)
 
@@ -55,7 +54,7 @@ class GradesController < ApplicationController
   end
 
   def minimum_to_pass(mp)
-    [(12.0 - mp).round(2), 0].max
+    [ (12.0 - mp).round(2), 0 ].max
   end
 
   def resolve_status(mp, mf = nil)
@@ -141,11 +140,11 @@ class GradesController < ApplicationController
   end
 
   def grade_pending_status(g1, g2, g3, ef)
-    [g1, g2, g3, ef].any?(&:present?) ? :partial : :pending
+    [ g1, g2, g3, ef ].any?(&:present?) ? :partial : :pending
   end
 
   def run_simulation(params)
-    two_credits = params[:two_credit_subject].in?([true, "true", "1"])
+    two_credits = params[:two_credit_subject].in?([ true, "true", "1" ])
 
     g1 = parse_grade(params[:grade_1])
     g2 = parse_grade(params[:grade_2])
@@ -179,8 +178,8 @@ class GradesController < ApplicationController
   end
 
   def grades_valid?(g1, g2, g3, ef, two_credits)
-    required = two_credits ? [g1, g2] : [g1, g2, g3]
-    optional = [ef]
+    required = two_credits ? [ g1, g2 ] : [ g1, g2, g3 ]
+    optional = [ ef ]
 
     required.all? { |g| g.present? && g.between?(0, 10) } &&
       optional.all? { |g| g.nil? || g.between?(0, 10) }
