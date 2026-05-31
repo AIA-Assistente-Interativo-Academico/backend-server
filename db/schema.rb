@@ -74,6 +74,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_20_144539) do
 
   create_table "subjects", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.integer "credits"
+    t.decimal "final_exam", precision: 4, scale: 2
+    t.decimal "grade_1", precision: 4, scale: 2
+    t.decimal "grade_2", precision: 4, scale: 2
+    t.decimal "grade_3", precision: 4, scale: 2
     t.string "name"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
