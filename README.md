@@ -110,14 +110,20 @@ Realiza a autenticação do usuário utilizando um token JWT
 
 #### POST `/subjects/`
 
-Necessita da autenticação do usuário. Cria uma nova disciplina
+Necessita da autenticação do usuário. Cria uma nova disciplina.
+
+> ℹ️ O campo `credits` é **opcional**. Se não informado, é calculado automaticamente
+> pela carga horária (1 crédito = 15h). Exemplos: 30h → 2 créditos, 60h → 4 créditos.
+> - `2` créditos (30h): usa A1 e A2 na média
+> - Mais de `2` créditos: usa A1, A2 e A3 na média
 
 - Request Body (JSON):
 
 ```json
 {
     "name": "Grafos",
-    "workload": "60"
+    "workload": 60,
+    "credits": 4
 }
 ```
 
@@ -136,31 +142,39 @@ Necessita da autenticação do usuário. Cria uma nova disciplina
 
 #### DELETE `/subjects/:id`
 
-Necessita da autenticação do usuário. Remove uma disciplina
+Necessita da autenticação do usuário. Remove uma disciplina.
 
 - **Respostas possíveis:**
 
 | Código | Descrição                                   |
 |--------|---------------------------------------------|
-| 201    | Disciplina criada com sucesso               |
-| 400    | Erro na requisição (ex.: dados inválidos).  |
+| 200    | Disciplina removida com sucesso             |
 | 401    | Erro no token                               |
+| 404    | Disciplina não encontrada                   |
 | 500    | Erro interno do servidor.                   |
 
 ---
 
 ### 5. Modificação de Disciplina
 
-#### PUT OU PATCH `/subjects/:id`
+#### PUT ou PATCH `/subjects/:id`
 
-Necessita da autenticação do usuário. Altera uma disciplina existente
+Necessita da autenticação do usuário. Altera uma disciplina existente.
+
+> ℹ️ Também é por aqui que se registram as notas oficiais do aluno.
+> Todos os campos de nota são opcionais — envie apenas os que já tiver disponíveis.
 
 - Request Body (JSON):
 
 ```json
 {
     "name": "Grafos",
-    "workload": "60"
+    "workload": 60,
+    "credits": 4,
+    "grade_1": 7.0,
+    "grade_2": 8.0,
+    "grade_3": 6.5,
+    "final_exam": null
 }
 ```
 
@@ -168,9 +182,10 @@ Necessita da autenticação do usuário. Altera uma disciplina existente
 
 | Código | Descrição                                   |
 |--------|---------------------------------------------|
-| 200    | Disciplina criada com sucesso               |
+| 200    | Disciplina atualizada com sucesso           |
 | 400    | Erro na requisição (ex.: dados inválidos).  |
 | 401    | Erro no token                               |
+| 404    | Disciplina não encontrada                   |
 | 500    | Erro interno do servidor.                   |
 
 ---
@@ -179,49 +194,37 @@ Necessita da autenticação do usuário. Altera uma disciplina existente
 
 #### GET `/subjects/`
 
-Retorna todas as Disciplinas do usuário.
+Retorna todas as disciplinas do usuário, incluindo situação de frequência e notas registradas.
 
-- Response Body(JSON):
+- Response Body (JSON):
 
 ```json
-{
-    "subjects": [
-        {
-            "id": 2,
-            "name": "Teoria dos Grafos",
-            "workload": 90,
-            "total_classes": 0,
-            "absences": 0,
-            "absence_limit": 22,
-            "status": "safe"
-        },
-        {
-            "id": 3,
-            "name": "Compiladores e Paradigmas de Programação",
-            "workload": 60,
-            "total_classes": 0,
-            "absences": 0,
-            "absence_limit": 15,
-            "status": "safe"
-        },
-        {
-            "id": 4,
-            "name": "Compiladores e Paradigmas de Programação",
-            "workload": 60,
-            "total_classes": 0,
-            "absences": 0,
-            "absence_limit": 15,
-            "status": "safe"
+[
+    {
+        "id": 2,
+        "name": "Teoria dos Grafos",
+        "workload": 90,
+        "credits": 4,
+        "total_classes": 0,
+        "absences": 0,
+        "absence_limit": 22,
+        "attendance_status": "safe",
+        "grades": {
+            "grade_1": 7.0,
+            "grade_2": 8.0,
+            "grade_3": null,
+            "final_exam": null
         }
-    ]
-}
+    }
+]
 ```
 
 - **Respostas possíveis:**
 
 | Código | Descrição                                   |
 |--------|---------------------------------------------|
-| 200    | Retorna a lista com as tarefas do usuário   |
+| 200    | Retorna a lista de disciplinas do usuário   |
+| 401    | Token inválido                              |
 | 500    | Erro interno do servidor.                   |
 
 ---
@@ -230,13 +233,13 @@ Retorna todas as Disciplinas do usuário.
 
 #### POST `/subjects/:subject_id/attendances`
 
-Registra uma Presença em uma disciplina
+Registra uma presença em uma disciplina.
 
-- Request Body(JSON):
+- Request Body (JSON):
 
 ```json
 {
-    "date": "2026-05-18", 
+    "date": "2026-05-18",
     "present": false
 }
 ```
@@ -246,8 +249,8 @@ Registra uma Presença em uma disciplina
 | Código | Descrição                                   |
 |--------|---------------------------------------------|
 | 201    | Criado                                      |
-| 404    | Erro na requisição. Disciplina não existe   |
 | 401    | Token inválido                              |
+| 404    | Disciplina não encontrada                   |
 | 500    | Erro interno do servidor.                   |
 
 ---
@@ -256,13 +259,13 @@ Registra uma Presença em uma disciplina
 
 #### PUT `/subjects/:subject_id/attendances/:id`
 
-Modifica uma Presença em uma disciplina
+Modifica uma presença em uma disciplina.
 
-- Request Body(JSON):
+- Request Body (JSON):
 
 ```json
 {
-    "date": "2026-05-18", 
+    "date": "2026-05-18",
     "present": true
 }
 ```
@@ -271,134 +274,75 @@ Modifica uma Presença em uma disciplina
 
 | Código | Descrição                                   |
 |--------|---------------------------------------------|
-| 201    | Criado                                      |
-| 404    | Erro na requisição. Disciplina não existe   |
+| 200    | Presença atualizada                         |
 | 401    | Token inválido                              |
+| 404    | Presença ou disciplina não encontrada       |
 | 500    | Erro interno do servidor.                   |
 
 ---
 
-### 9. Remover presença
+### 9. Remover Presença
 
 #### DELETE `/subjects/:subject_id/attendances/:id`
 
-Remove uma presença de uma disciplina
+Remove uma presença de uma disciplina.
 
 - **Respostas possíveis:**
 
 | Código | Descrição                                   |
 |--------|---------------------------------------------|
-| 200    | Remove a presença da disciplina             |
+| 200    | Presença removida                           |
 | 401    | Token inválido                              |
-| 404    | Erro na requisição. Disciplina não existe   |
+| 404    | Presença ou disciplina não encontrada       |
 | 500    | Erro interno do servidor.                   |
 
 ---
 
-### 10. Verificar presenças
-
-#### GET `/subjects/`
-
-Retorna todas as disciplinas cadastradas, junto com o número de presenças registradas.
-
-- Response Body(JSON):
-```json
-{
-    [
-    {
-        "id": 1,
-        "name": "Teoria dos Grafos",
-        "workload": 90,
-        "total_classes": 27,
-        "absences": 27,
-        "absence_limit": 22,
-        "status": "failed"
-    },
-    {
-        "id": 6,
-        "name": "Aula de Path of Exile",
-        "workload": 120,
-        "total_classes": 27,
-        "absences": 23,
-        "absence_limit": 30,
-        "status": "warning"
-    },
-    {
-        "id": 7,
-        "name": "Projeto Integrador II",
-        "workload": 90,
-        "total_classes": 0,
-        "absences": 0,
-        "absence_limit": 22,
-        "status": "safe"
-    }
-]
-}
-```
-
-- **Respostas possíveis:**
-
-| Código | Descrição                                   |
-|--------|---------------------------------------------|
-| 200    | Deleta a tarefa informada                   |
-| 404    | Erro na requisição. Tarefa não existe       |
-| 500    | Erro interno do servidor.                   |
-
----
-
-### 11. Verificar presenças por disciplina
+### 10. Verificar Presenças por Disciplina
 
 #### GET `/subjects/:subject_id/attendances`
 
-Retorna uma lista com o as presenças da disciplina
+Retorna a lista de presenças de uma disciplina.
 
-- Response Body(JSON):
+- Response Body (JSON):
+
 ```json
-{
-    [
-        {
-            "id": 1,
-            "subject_id": 1,
-            "date": "2026-05-11",
-            "present": false,
-            "created_at": "2026-05-11T19:02:05.555Z",
-            "updated_at": "2026-05-11T19:02:05.555Z"
-        },
-        {
-            "id": 2,
-            "subject_id": 1,
-            "date": "2026-05-11",
-            "present": false,
-            "created_at": "2026-05-12T18:36:59.493Z",
-            "updated_at": "2026-05-12T18:36:59.493Z"
-        }
-    ]
-}
+[
+    {
+        "id": 1,
+        "subject_id": 1,
+        "date": "2026-05-11",
+        "present": false,
+        "created_at": "2026-05-11T19:02:05.555Z",
+        "updated_at": "2026-05-11T19:02:05.555Z"
+    }
+]
 ```
 
 - **Respostas possíveis:**
 
 | Código | Descrição                                   |
 |--------|---------------------------------------------|
-| 200    | Deleta a tarefa informada                   |
-| 404    | Erro na requisição. Tarefa não existe       |
+| 200    | Retorna a lista de presenças                |
+| 401    | Token inválido                              |
+| 404    | Disciplina não encontrada                   |
 | 500    | Erro interno do servidor.                   |
 
 ---
 
-### 12. Cadastrar Compromisso Acadêmico
+### 11. Cadastrar Compromisso Acadêmico
 
 #### POST `/appointments`
 
-Cria um compromisso acadêmico
+Cria um compromisso acadêmico.
 
-- Request Body(JSON):
+- Request Body (JSON):
 
 ```json
 {
-    "title": "Aula do Frontend", 
-    "description": "Prova referente aos capítulos 1 ao 5", 
-    "start_date": "2026-05-25", 
+    "title": "Aula do Frontend",
+    "description": "Prova referente aos capítulos 1 ao 5",
+    "start_date": "2026-05-25",
     "start_time": "14:00"
 }
 ```
@@ -413,19 +357,19 @@ Cria um compromisso acadêmico
 
 ---
 
-### 13. Atualizar Compromisso Acadêmico
+### 12. Atualizar Compromisso Acadêmico
 
 #### PUT ou PATCH `/appointments/:id`
 
-Atualiza um compromisso acadêmicio
+Atualiza um compromisso acadêmico.
 
-- Request Body(JSON):
+- Request Body (JSON):
 
 ```json
 {
-    "title": "Aula do Frontend", 
-    "description": "Prova referente aos capítulos 1 ao 5", 
-    "start_date": "2026-05-25", 
+    "title": "Aula do Frontend",
+    "description": "Prova referente aos capítulos 1 ao 5",
+    "start_date": "2026-05-25",
     "start_time": "14:00",
     "completed": true
 }
@@ -437,56 +381,21 @@ Atualiza um compromisso acadêmicio
 |--------|---------------------------------------------|
 | 200    | OK                                          |
 | 401    | Token inválido                              |
+| 404    | Compromisso não encontrado                  |
 | 500    | Erro interno do servidor.                   |
 
 ---
 
-### 14. Listar Compromissos Acadêmicos
+### 13. Listar Compromissos Acadêmicos
 
 #### GET `/appointments/`
 
-Retorna uma lista com todos os compromissos registrados
+Retorna uma lista com todos os compromissos registrados.
 
-- Response Body(JSON):
-
-```json
-{
-    [
-        {
-            "id": 2,
-            "title": "Aula do Frontend",
-            "description": "Prova referente aos capítulos 1 ao 5",
-            "start_date": "2026-05-25",
-            "start_time": "2000-01-01T14:00:00.000Z",
-            "user_id": 2,
-            "created_at": "2026-05-20T14:47:57.466Z",
-            "updated_at": "2026-05-20T14:49:04.513Z",
-            "completed": true
-        }
-    ]
-}
-```
-
-- **Respostas possíveis:**
-
-| Código | Descrição                                   |
-|--------|---------------------------------------------|
-| 200    | OK                                          |
-| 401    | Token inválido                              |
-| 500    | Erro interno do servidor.                   |
-
----
-
-### 15. Buscar um Compromisso acadêmico
-
-#### GET `/appointments/:id`
-
-Retorna um compromisso acadêmico específico
-
-- Response Body(JSON):
+- Response Body (JSON):
 
 ```json
-{
+[
     {
         "id": 2,
         "title": "Aula do Frontend",
@@ -497,7 +406,39 @@ Retorna um compromisso acadêmico específico
         "created_at": "2026-05-20T14:47:57.466Z",
         "updated_at": "2026-05-20T14:49:04.513Z",
         "completed": true
-    } 
+    }
+]
+```
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | OK                                          |
+| 401    | Token inválido                              |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+### 14. Buscar um Compromisso Acadêmico
+
+#### GET `/appointments/:id`
+
+Retorna um compromisso acadêmico específico.
+
+- Response Body (JSON):
+
+```json
+{
+    "id": 2,
+    "title": "Aula do Frontend",
+    "description": "Prova referente aos capítulos 1 ao 5",
+    "start_date": "2026-05-25",
+    "start_time": "2000-01-01T14:00:00.000Z",
+    "user_id": 2,
+    "created_at": "2026-05-20T14:47:57.466Z",
+    "updated_at": "2026-05-20T14:49:04.513Z",
+    "completed": true
 }
 ```
 
@@ -512,11 +453,11 @@ Retorna um compromisso acadêmico específico
 
 ---
 
-### 16. Apagar um compromisso acadêmico
+### 15. Apagar um Compromisso Acadêmico
 
 #### DELETE `/appointments/:id`
 
-Apaga um compromisso acadêmico
+Apaga um compromisso acadêmico.
 
 - **Respostas possíveis:**
 
@@ -529,13 +470,13 @@ Apaga um compromisso acadêmico
 
 ---
 
-### 17. Listar Certificados
+### 16. Listar Certificados
 
 #### GET `/certificates`
 
 Lista os certificados do usuário autenticado.
 
-**Resposta 200:**
+- Response Body (JSON):
 
 ```json
 [
@@ -555,48 +496,68 @@ Lista os certificados do usuário autenticado.
 ]
 ```
 
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | Retorna a lista de certificados             |
+| 401    | Token inválido                              |
+| 500    | Erro interno do servidor.                   |
+
 ---
 
-### 18. Buscar Certificado
+### 17. Buscar Certificado
 
 #### GET `/certificates/:id`
 
 Detalhe de um certificado do usuário autenticado.
 
-**Resposta 200:** objeto do certificado (mesmo formato acima).  
-**Resposta 404:** `{ "error": "Certificado não encontrado." }`
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | Retorna o certificado                       |
+| 401    | Token inválido                              |
+| 404    | Certificado não encontrado                  |
+| 500    | Erro interno do servidor.                   |
 
 ---
 
-### 19. Criar Certificado
+### 18. Criar Certificado
 
 #### POST `/certificates`
 
 Cria um novo certificado. Requer `multipart/form-data` por causa do upload.
 
-**Body (multipart/form-data):**
+> ⚠️ Usar `Content-Type: multipart/form-data` neste endpoint.
+> Para os demais endpoints de certificados usar `Content-Type: application/json`.
 
-| Campo | Obrigatório | Tipo | Descrição |
-|---|---|---|---|
-| `name` | ✅ | string | Nome do certificado |
-| `file` | ✅ | file | PDF, JPG ou PNG — máx. 10MB |
-| `description` | ❌ | string | Descrição opcional |
+- Request Body (multipart/form-data):
 
-**Resposta 201:** objeto do certificado criado.  
-**Resposta 422:** `{ "errors": ["Name não pode ficar em branco"] }`
+| Campo         | Obrigatório | Tipo    | Descrição                    |
+|---------------|-------------|---------|------------------------------|
+| `name`        | ✅          | string  | Nome do certificado          |
+| `file`        | ✅          | arquivo | PDF, JPG ou PNG — máx. 10MB |
+| `description` | ❌          | string  | Descrição opcional           |
 
-> ⚠️ Usar `Content-Type: multipart/form-data` neste endpoint.  
-> Para index, show, update e destroy usar `Content-Type: application/json`.
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 201    | Certificado criado com sucesso              |
+| 401    | Token inválido                              |
+| 422    | Dados inválidos                             |
+| 500    | Erro interno do servidor.                   |
 
 ---
 
-### 20. Atualizar Certificado
+### 19. Atualizar Certificado
 
 #### PATCH `/certificates/:id`
 
 Atualiza `name` e/ou `description`. O arquivo não pode ser substituído.
 
-**Body (JSON):**
+- Request Body (JSON):
 
 ```json
 {
@@ -605,26 +566,263 @@ Atualiza `name` e/ou `description`. O arquivo não pode ser substituído.
 }
 ```
 
-**Resposta 200:** objeto do certificado atualizado.  
-**Resposta 404:** certificado não encontrado (ou pertence a outro usuário).  
-**Resposta 422:** erros de validação.
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | Certificado atualizado                      |
+| 401    | Token inválido                              |
+| 404    | Certificado não encontrado                  |
+| 422    | Dados inválidos                             |
+| 500    | Erro interno do servidor.                   |
 
 ---
 
-### 21. Remover Certificado
+### 20. Remover Certificado
 
 #### DELETE `/certificates/:id`
 
 Remove o certificado e o arquivo associado.
 
-**Resposta 200:** `{ "message": "Certificado removido com sucesso." }`  
-**Resposta 404:** certificado não encontrado (ou pertence a outro usuário).
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | Certificado removido com sucesso            |
+| 401    | Token inválido                              |
+| 404    | Certificado não encontrado                  |
+| 500    | Erro interno do servidor.                   |
 
 ---
 
-## Segurança
+## 🎓 Notas e Médias
+
+> Tela dedicada ao acompanhamento acadêmico. Separada do cadastro de disciplinas.
+> As notas são registradas via `PATCH /subjects/:id` e consultadas aqui.
+
+**Fórmulas utilizadas (UERN):**
+
+| Tipo de disciplina         | Fórmula                            | Aprovação |
+|----------------------------|------------------------------------|-----------|
+| Mais de 2 créditos (> 30h) | `MP = (A1×4 + A2×5 + A3×6) / 15` | MP ≥ 7,0  |
+| 2 créditos (= 30h)         | `MP = (A1×4 + A2×5) / 9`          | MP ≥ 7,0  |
+| Exame final                | `MF = (MP + EF) / 2`              | MF ≥ 6,0  |
+
+> Exame final necessário quando `4,0 < MP < 7,0`.
+
+**Valores possíveis de `grade_status`:**
+
+| Valor               | Significado                                      |
+|---------------------|--------------------------------------------------|
+| `approved`          | Aprovado direto (MP ≥ 7,0)                       |
+| `approved_by_exam`  | Aprovado pelo exame final (MF ≥ 6,0)             |
+| `needs_final_exam`  | Precisa de exame final (4,0 < MP < 7,0)          |
+| `failed`            | Reprovado                                        |
+| `partial`           | Algumas notas registradas, média incalculável     |
+| `pending`           | Nenhuma nota registrada ainda                    |
+
+---
+
+### 21. Painel Geral de Notas
+
+#### GET `/grades`
+
+Retorna um resumo geral e a situação de notas de todas as disciplinas do usuário.
+
+- Response Body (JSON):
+
+```json
+{
+  "summary": {
+    "total": 3,
+    "approved": 1,
+    "approved_by_exam": 0,
+    "needs_final_exam": 1,
+    "failed": 0,
+    "pending": 1
+  },
+  "subjects": [
+    {
+      "subject_id": 1,
+      "subject_name": "Cálculo I",
+      "credits": 4,
+      "grade_status": "approved",
+      "status_message": "Aprovado por média.",
+      "weighted_average": 7.5,
+      "final_average": null,
+      "minimum_final_exam": null,
+      "grades": {
+        "grade_1": 7.0,
+        "grade_2": 7.5,
+        "grade_3": 8.0,
+        "final_exam": null
+      }
+    },
+    {
+      "subject_id": 2,
+      "subject_name": "Física I",
+      "credits": 4,
+      "grade_status": "needs_final_exam",
+      "status_message": "Média entre 4,0 e 7,0. Necessário exame final.",
+      "weighted_average": 5.6,
+      "final_average": null,
+      "minimum_final_exam": 6.4,
+      "grades": {
+        "grade_1": 5.0,
+        "grade_2": 6.0,
+        "grade_3": 5.5,
+        "final_exam": null
+      }
+    },
+    {
+      "subject_id": 3,
+      "subject_name": "Inglês",
+      "credits": null,
+      "grade_status": "pending",
+      "status_message": "Aguardando notas.",
+      "weighted_average": null,
+      "final_average": null,
+      "minimum_final_exam": null,
+      "grades": {
+        "grade_1": null,
+        "grade_2": null,
+        "grade_3": null,
+        "final_exam": null
+      }
+    }
+  ]
+}
+```
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | Retorna o painel de notas                   |
+| 401    | Token inválido                              |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+### 22. Detalhe de Notas por Disciplina
+
+#### GET `/grades/:subject_id`
+
+Retorna as notas e situação acadêmica detalhada de uma disciplina, incluindo frequência.
+
+- Response Body (JSON):
+
+```json
+{
+  "subject_id": 1,
+  "subject_name": "Cálculo I",
+  "credits": 4,
+  "grade_status": "approved",
+  "status_message": "Aprovado por média.",
+  "weighted_average": 7.5,
+  "final_average": null,
+  "minimum_final_exam": null,
+  "grades": {
+    "grade_1": 7.0,
+    "grade_2": 7.5,
+    "grade_3": 8.0,
+    "final_exam": null
+  },
+  "attendance": {
+    "total_classes": 40,
+    "absences": 4,
+    "absence_limit": 15,
+    "status": "safe"
+  }
+}
+```
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                   |
+|--------|---------------------------------------------|
+| 200    | Retorna o detalhe da disciplina             |
+| 401    | Token inválido                              |
+| 404    | Disciplina não encontrada                   |
+| 500    | Erro interno do servidor.                   |
+
+---
+
+### 23. Simulador de Notas
+
+#### POST `/grades/simulate`
+
+Calcula a média com notas hipotéticas. **Não salva nada no banco e não precisa de uma disciplina cadastrada.**
+Útil para simular cenários como "quanto preciso tirar na A3 para passar?".
+
+- Request Body (JSON) — disciplina com mais de 2 créditos:
+
+```json
+{
+  "grade_1": 6.0,
+  "grade_2": 5.5,
+  "grade_3": 7.0
+}
+```
+
+- Request Body (JSON) — disciplina com 2 créditos:
+
+```json
+{
+  "grade_1": 6.0,
+  "grade_2": 5.5,
+  "two_credit_subject": true
+}
+```
+
+- Request Body (JSON) — incluindo exame final na simulação:
+
+```json
+{
+  "grade_1": 5.0,
+  "grade_2": 6.0,
+  "grade_3": 5.5,
+  "final_exam": 8.0
+}
+```
+
+- Response Body (JSON):
+
+```json
+{
+  "simulation": {
+    "weighted_average": 5.6,
+    "final_average": 6.8,
+    "grade_status": "approved_by_exam",
+    "status_message": "Aprovado pelo exame final.",
+    "minimum_final_exam": null,
+    "grades": {
+      "grade_1": 5.0,
+      "grade_2": 6.0,
+      "grade_3": 5.5,
+      "final_exam": 8.0
+    }
+  }
+}
+```
+
+- **Respostas possíveis:**
+
+| Código | Descrição                                         |
+|--------|---------------------------------------------------|
+| 200    | Retorna o resultado da simulação                  |
+| 401    | Token inválido                                    |
+| 422    | Nota inválida (fora do intervalo 0–10 ou ausente) |
+| 500    | Erro interno do servidor.                         |
+
+> ℹ️ O campo `minimum_final_exam` aparece quando `grade_status` é `needs_final_exam`,
+> indicando a nota mínima necessária no exame final para aprovação.
+
+---
+
+## 🔒 Segurança
 
 - Todas as rotas passam pelo `authenticate_request!` do `ApplicationController`.
-- O `set_certificate` busca sempre dentro de `current_user.certificates`, garantindo que um usuário nunca acesse, edite ou delete certificado de outro.
-- O `update` só permite `name` e `description` via strong parameters.
-- O arquivo não pode ser substituído após o envio.
+- Buscas de recursos usam sempre `current_user` como escopo — um usuário nunca acessa dados de outro.
+- O arquivo de certificado não pode ser substituído após o envio.
+- Notas fora do intervalo 0–10 são rejeitadas com erro `422`.
