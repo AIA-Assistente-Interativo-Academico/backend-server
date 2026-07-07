@@ -6,7 +6,7 @@ class AuthController < ApplicationController
 
     if user&.authenticate(params[:password])
       token = JwtService.encode({ user_id: user.id })
-      render json: { token: token, user: { id: user.id, email: user.email } }, status: :ok
+      render json: { token: token, user: { id: user.id, name: user.name } }, status: :ok
     else
       render json: { error: "Email ou senha inválidos" }, status: :unauthorized
     end
@@ -17,7 +17,7 @@ class AuthController < ApplicationController
 
     if user.save
       token = JwtService.encode({ user_id: user.id })
-      render json: { token: token, user: { id: user.id, email: user.email } }, status: :created
+      render json: { token: token, user: { id: user.id, name: user.name } }, status: :created
     else
       render json: { errors: user.errors.full_messages }, status: :unprocessable_entity
     end
@@ -26,6 +26,6 @@ class AuthController < ApplicationController
   private
 
   def user_params
-    params.permit(:email, :password, :password_confirmation)
+    params.permit(:name, :email, :password, :password_confirmation)
   end
 end
